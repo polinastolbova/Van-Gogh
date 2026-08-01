@@ -1,0 +1,74 @@
+(
+// ---------------- МЯГКИЙ ФОН ----------------
+
+// Небо — мягкие волны, приглушённые
+SynthDef(\sky, { |out=0|
+    var base = 90;
+    var waves = Mix([
+        SinOsc.ar(base, 0, 0.05),
+        SinOsc.ar(base*1.33, 0, 0.04),
+        SinOsc.ar(base*2, 0, 0.03)
+    ]);
+    Out.ar(out, Pan2.ar(waves, 0.2));
+}).add;
+
+// Трава — очень мягкая зернистая фактура
+SynthDef(\grass, { |out=0|
+    var grain = SinOsc.ar(LFNoise1.kr(2).range(300, 700), 0, 0.03);
+    Out.ar(out, Pan2.ar(grain, -0.4));
+}).add;
+
+
+// ---------------- АКЦЕНТЫ ----------------
+
+// Домики — чуть громче, чтобы быть центром
+SynthDef(\houses, { |out=0|
+    var tones = Mix([
+        Saw.ar(160, 0.08),
+        Saw.ar(175, 0.06),
+        Saw.ar(190, 0.05)
+    ]);
+    var wobble = SinOsc.kr(0.15).range(0.98, 1.02);
+    Out.ar(out, Pan2.ar(tones * wobble, -0.1));
+}).add;
+
+// Дым — мягкий, но слышимый
+SynthDef(\smoke, { |out=0|
+    var rise = SinOsc.kr(0.05).range(200, 600);
+    var sig = SinOsc.ar(rise, 0, 0.05);
+    Out.ar(out, Pan2.ar(sig, 0.4));
+}).add;
+
+// Цветы — блестящие точки
+SynthDef(\flowers, { |out=0|
+    var trig = Impulse.ar(3);
+    var env = Decay2.ar(trig, 0.005, 0.1);
+    var tone = SinOsc.ar(1200, 0, env * 0.12);
+    Out.ar(out, Pan2.ar(tone, 0.6));
+}).add;
+
+// Мазки — короткие штрихи
+SynthDef(\strokes, { |out=0|
+    var trig = Impulse.ar(5);
+    var env = Decay2.ar(trig, 0.01, 0.15);
+    var tone = SinOsc.ar(600, 0, env * 0.1);
+    Out.ar(out, Pan2.ar(tone, -0.6));
+}).add;
+
+
+// ---------------- СЦЕНА ----------------
+
+~scene2 = {
+    ~sky = Synth(\sky);
+    ~grass = Synth(\grass);
+    ~houses = Synth(\houses);
+    ~smoke = Synth(\smoke);
+    ~flowers = Synth(\flowers);
+    ~strokes = Synth(\strokes);
+};
+
+~scene2.();
+
+// ---------------- ОСТАНОВКА ----------------
+// ~sky.free; ~grass.free; ~houses.free; ~smoke.free; ~flowers.free; ~strokes.free;
+)
