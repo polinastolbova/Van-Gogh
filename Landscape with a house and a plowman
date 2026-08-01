@@ -1,0 +1,59 @@
+(
+// ---------------- СЛОИ ----------------
+
+// Поля — мягкая гармоническая подложка
+SynthDef(\fields, { |out=0|
+    var base = 110;
+    var tones = Mix([
+        SinOsc.ar(base, 0, 0.12),
+        SinOsc.ar(base*1.5, 0, 0.08),
+        SinOsc.ar(base*2, 0, 0.06)
+    ]);
+    Out.ar(out, Pan2.ar(tones, -0.3));
+}).add;
+
+// Дом — устойчивый центр, чуть вибрирующий
+SynthDef(\house, { |out=0|
+    var wobble = SinOsc.kr(0.2).range(0.98, 1.02);
+    var tone = Saw.ar(180 * wobble, 0.12);
+    Out.ar(out, Pan2.ar(tone, 0));
+}).add;
+
+// Холмы — медленные волны, создают глубину
+SynthDef(\hills, { |out=0|
+    var wave = SinOsc.ar(0.1, 0, 0.08);
+    Out.ar(out, Pan2.ar(wave, 0.4));
+}).add;
+
+// Шаги — мягкие, музыкальные, не резкие
+SynthDef(\walker, { |out=0|
+    var trig = Impulse.ar(1.2);
+    var env = Decay2.ar(trig, 0.01, 0.3);
+    var tone = SinOsc.ar(70, 0, env * 0.25);
+    Out.ar(out, Pan2.ar(tone, -0.1));
+}).add;
+
+// Кипарисы — короткие музыкальные штрихи
+SynthDef(\cypress, { |out=0|
+    var trig = Impulse.ar(5);
+    var env = Decay2.ar(trig, 0.005, 0.1);
+    var tone = SinOsc.ar(900, 0, env * 0.15);
+    Out.ar(out, Pan2.ar(tone, 0.6));
+}).add;
+
+
+// ---------------- СЦЕНА ----------------
+
+~scene = {
+    ~f = Synth(\fields);
+    ~h = Synth(\house);
+    ~m = Synth(\hills);
+    ~w = Synth(\walker);
+    ~c = Synth(\cypress);
+};
+
+~scene.();
+
+// ---------------- ОСТАНОВКА ----------------
+// ~f.free; ~h.free; ~m.free; ~w.free; ~c.free;
+)
