@@ -1,0 +1,89 @@
+(
+// ---------------- МЯГКИЙ ФОН ----------------
+
+// Небо — мягкие пастельные волны
+SynthDef(\skySoft, { |out=0|
+    var base = 70;
+    var waves = Mix([
+        SinOsc.ar(base, 0, 0.04),
+        SinOsc.ar(base*1.4, 0, 0.03),
+        SinOsc.ar(base*2, 0, 0.02)
+    ]);
+    Out.ar(out, Pan2.ar(waves, 0.2));
+}).add;
+
+// Дорожка — лёгкий, почти незаметный ритм
+SynthDef(\path, { |out=0|
+    var trig = Impulse.ar(0.6);
+    var env = Decay2.ar(trig, 0.01, 0.2);
+    var tone = SinOsc.ar(90, 0, env * 0.05);
+    Out.ar(out, Pan2.ar(tone, -0.3));
+}).add;
+
+
+// ---------------- СИРЕНЬ ----------------
+
+// Сиреневая масса — плотная, но мягкая гармоническая текстура
+SynthDef(\lilacMass, { |out=0|
+    var base = 220;
+    var tones = Mix([
+        SinOsc.ar(base, 0, 0.08),
+        SinOsc.ar(base*1.2, 0, 0.06),
+        SinOsc.ar(base*1.5, 0, 0.05)
+    ]);
+    var motion = SinOsc.kr(0.12).range(0.9, 1.1);
+    Out.ar(out, Pan2.ar(tones * motion, 0));
+}).add;
+
+// Белые цветы — маленькие блестящие точки
+SynthDef(\flowersSoft, { |out=0|
+    var trig = Impulse.ar(2);
+    var env = Decay2.ar(trig, 0.005, 0.1);
+    var tone = SinOsc.ar(1400, 0, env * 0.08);
+    Out.ar(out, Pan2.ar(tone, 0.5));
+}).add;
+
+// Мазки — короткие, мягкие штрихи
+SynthDef(\strokesSoft, { |out=0|
+    var trig = Impulse.ar(4);
+    var env = Decay2.ar(trig, 0.01, 0.12);
+    var tone = SinOsc.ar(500, 0, env * 0.07);
+    Out.ar(out, Pan2.ar(tone, -0.5));
+}).add;
+
+
+// ---------------- МЕЛОДИЯ ----------------
+
+// Мелодия — мягкая, медленная, растущая из сирени
+SynthDef(\melody, { |out=0|
+    var seq = Demand.kr(
+        Impulse.kr(0.5),
+        0,
+        Dseq([220, 247, 262, 294, 330, 294, 262], inf)
+    );
+    var env = EnvGen.kr(Env.perc(0.1, 1.2), Impulse.kr(0.5));
+    var tone = SinOsc.ar(seq, 0, env * 0.12);
+
+    var motion = SinOsc.kr(0.08).range(0.95, 1.05);
+    tone = tone * motion;
+
+    Out.ar(out, Pan2.ar(tone, 0.1));
+}).add;
+
+
+// ---------------- СЦЕНА ----------------
+
+~sceneLilac = {
+    ~sky     = Synth(\skySoft);
+    ~path    = Synth(\path);
+    ~mass    = Synth(\lilacMass);
+    ~flowers = Synth(\flowersSoft);
+    ~strokes = Synth(\strokesSoft);
+    ~mel     = Synth(\melody);
+};
+
+~sceneLilac.();
+
+// ---------------- ОСТАНОВКА ----------------
+// ~sky.free; ~path.free; ~mass.free; ~flowers.free; ~strokes.free; ~mel.free;
+)
